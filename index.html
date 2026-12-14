@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>우리반 자기평가</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root{
+    --bg:#f5f2ec; --paper:#fffdf9; --ink:#2a2926; --sub:#76726b; --line:#e4dfd5;
+    --accent:#2f6b57; --accent-soft:#e3efe9; --warn:#b4542f; --warn-soft:#fbe9e1;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    -webkit-font-smoothing:antialiased;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere}
+  button,input,textarea{font:inherit;color:inherit}
+  button{cursor:pointer}
+  .wrap{max-width:760px;margin:0 auto;padding:28px 18px 120px}
+  .wide{max-width:1280px}
+
+  /* 상단 */
+  .top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+  .eyebrow{font-size:13px;color:var(--sub);letter-spacing:.02em}
+  h1{font-size:26px;margin:2px 0 0;letter-spacing:-.02em}
+  .lead{color:var(--sub);margin:6px 0 24px;font-size:15px}
+  .btns{display:flex;gap:8px;flex-wrap:wrap}
+  .btn{border:1px solid var(--line);background:var(--paper);padding:8px 14px;border-radius:999px;font-size:14px}
+  .btn:hover{border-color:#cfc8bb}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  .btn.primary:disabled{opacity:.6;cursor:default}
+
+  /* 데모 안내 */
+  .demo{background:#fff6d6;border:1px dashed #e0c870;border-radius:12px;padding:10px 14px;font-size:13.5px;margin-bottom:18px}
+  .demo code{background:#fff;padding:1px 6px;border-radius:6px;border:1px solid #eadfb4}
+
+  /* 로그인 */
+  .login{min-height:100vh;display:grid;place-items:center;padding:20px}
+  .login-card{width:100%;max-width:380px;background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:30px 26px;box-shadow:0 10px 30px rgba(60,50,30,.06)}
+  .login-card h1{font-size:24px}
+  .login-card p{color:var(--sub);margin:6px 0 22px;font-size:14.5px}
+  .field{display:block;margin-bottom:12px}
+  .field span{display:block;font-size:13px;color:var(--sub);margin-bottom:5px}
+  .field input{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:16px}
+  .field input:focus,textarea:focus{outline:2px solid var(--accent-soft);border-color:var(--accent)}
+  .login-card .btn.primary{width:100%;padding:12px;font-size:16px;border-radius:10px;margin-top:6px}
+  .err{color:var(--warn);font-size:14px;min-height:20px;margin-top:10px}
+
+  /* 학생 작성 화면 */
+  .qcard{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:18px 18px 12px;margin-bottom:14px}
+  .qcard label{display:flex;gap:10px;font-weight:650;font-size:16.5px;letter-spacing:-.01em}
+  .qnum{flex:none;width:26px;height:26px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-size:13.5px;font-weight:700}
+  .hint{color:var(--sub);font-size:13.5px;margin:4px 0 0 36px}
+  textarea{width:100%;min-height:120px;resize:none;border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-top:12px;background:#fff;font-size:15.5px;line-height:1.7;overflow:hidden}
+  .count{text-align:right;font-size:12.5px;color:var(--sub);margin-top:4px}
+  .savebar{position:fixed;left:0;right:0;bottom:0;background:rgba(255,253,249,.94);backdrop-filter:blur(8px);border-top:1px solid var(--line)}
+  .savebar .inner{max-width:760px;margin:0 auto;padding:12px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .status{font-size:14px;color:var(--sub)}
+  .status.dirty{color:var(--warn)}
+  .status.ok{color:var(--accent)}
+
+  /* 선생님 보드 */
+  .stats{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 16px}
+  .stat{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 16px;font-size:14px;color:var(--sub)}
+  .stat b{color:var(--ink);font-size:20px;margin-right:4px}
+  .toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+  .seg{display:inline-flex;background:#ebe6dc;border-radius:999px;padding:3px}
+  .seg button{border:0;background:none;padding:7px 14px;border-radius:999px;font-size:14px;color:var(--sub)}
+  .seg button.on{background:var(--paper);color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  .search{flex:1;min-width:160px;max-width:280px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:var(--paper)}
+  .missing{background:var(--warn-soft);color:#7a3a1f;border-radius:12px;padding:10px 14px;font-size:14px;margin-bottom:16px}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+  .chip{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:6px 12px;font-size:13.5px;max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .qtitle{font-size:18px;font-weight:650;margin:6px 0 14px}
+
+  .board{columns:280px;column-gap:14px}
+  .note{break-inside:avoid;margin:0 0 14px;border-radius:var(--radius);padding:14px 16px;border:1px solid rgba(0,0,0,.05);box-shadow:0 2px 6px rgba(60,50,30,.05);cursor:pointer;transition:transform .12s}
+  .note:hover{transform:translateY(-2px)}
+  .note.empty{background:#efebe4 !important;color:var(--sub);cursor:default}
+  .note.empty:hover{transform:none}
+  .note-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}
+  .note-name{font-weight:700;font-size:16px}
+  .note-time{font-size:12px;color:rgba(0,0,0,.45)}
+  .note-q{font-size:12px;font-weight:700;color:rgba(0,0,0,.5);margin-top:8px}
+  .note-a{font-size:14px;white-space:pre-wrap;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+  .note.full{cursor:default}
+  .note.full .note-a{display:block;-webkit-line-clamp:unset;font-size:15px;line-height:1.7}
+  .note-foot{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:12px;color:rgba(0,0,0,.45)}
+  .copy{border:1px solid rgba(0,0,0,.12);background:rgba(255,255,255,.6);border-radius:999px;padding:3px 10px;font-size:12.5px}
+
+  /* 모달 */
+  .modal{position:fixed;inset:0;background:rgba(30,25,20,.45);display:grid;place-items:center;padding:16px;z-index:20}
+  .sheet{background:var(--paper);width:100%;max-width:680px;max-height:88vh;overflow:auto;border-radius:18px;padding:22px}
+  .sheet h2{margin:0 0 2px;font-size:22px}
+  .sheet .meta{color:var(--sub);font-size:13.5px;margin-bottom:12px}
+  .ans{border-top:1px solid var(--line);padding:14px 0}
+  .ans-q{font-weight:650;font-size:14.5px;display:flex;justify-content:space-between;gap:10px}
+  .ans-a{white-space:pre-wrap;margin-top:6px;font-size:15px;line-height:1.75}
+  .ans-a.none{color:var(--sub)}
+  .toast{position:fixed;bottom:84px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 16px;border-radius:999px;font-size:14px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none}
+  .toast.show{opacity:1}
+  .loading{color:var(--sub);text-align:center;padding:80px 0}
+
+  /* 영역 고르기 (v2) */
+  .cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+  .cat-card{text-align:left;border:1px solid rgba(0,0,0,.06);border-radius:18px;padding:22px 20px;box-shadow:0 2px 8px rgba(60,50,30,.06);transition:transform .12s}
+  .cat-card:hover{transform:translateY(-2px)}
+  .cat-name{font-size:22px;font-weight:750;letter-spacing:-.02em}
+  .cat-meta{font-size:14px;color:rgba(0,0,0,.55);margin-top:4px}
+  .bar{height:7px;border-radius:99px;background:rgba(0,0,0,.08);margin-top:14px;overflow:hidden}
+  .bar i{display:block;height:100%;background:var(--accent);border-radius:99px}
+  .cat-go{margin-top:14px;font-size:14px;font-weight:600;color:var(--accent)}
+  .back{border:0;background:none;color:var(--sub);font-size:14px;padding:0;margin-bottom:10px}
+  .back:hover{color:var(--ink)}
+  .cattabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 4px}
+  .cattab{border:1px solid var(--line);background:var(--paper);border-radius:12px;padding:9px 18px;font-size:16px;font-weight:600;color:var(--sub)}
+  .cattab.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .ans-cat{font-size:13px;font-weight:700;color:var(--accent);margin:18px 0 2px}
+</style>
+</head>
+<body>
+<div id="app"><div class="loading">불러오는 중…</div></div>
+<div id="toast" class="toast"></div>
+
+<script>
+/* =========================================================
+   ✏️ 설정 — 구글 Apps Script '웹 앱' 주소를 아래 따옴표 안에 붙여넣으세요.
+   비워 두면 '체험 모드'로 열려요 (이 기기에만 저장되는 연습용).
+   ========================================================= */
+const API_URL = 'https://script.google.com/macros/s/AKfycbwPlsOE9V4XWfLMlUp0KegMSy2UAUGgDgJr5MkoNA_iJowHMsLy7Re8ioYMmLPsXa1f/exec';
+const SITE_TITLE = '2-4 진로, 자율활동 자기평가';
+/* ========================================================= */
+
+const DEMO = !API_URL;
+const app = document.getElementById('app');
+const COLORS = ['#fff3bf','#d9f2e3','#dfe9fb','#fde1de','#ece3fb','#fbe6cf','#e1f4f6'];
+const CAT_COLORS = ['#dff2e4','#e3ecfb','#fff3bf','#fde1de','#ece3fb'];
+const S = { id:'', pw:'', role:'', name:'',
+            cats:[], ans:{}, cat:null,          // 학생: 영역 목록, 영역별 내 답, 지금 쓰는 영역
+            students:[], tcat:null,             // 선생님: 학생 목록, 지금 보는 영역
+            view:'student', q:0, search:'' };
+
+/* ---------- 작은 도구들 ---------- */
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// 나이스(NEIS) 기준: 한글 3바이트, 영문·숫자·공백 1바이트, 줄바꿈 2바이트
+const neisBytes = s => { let b = 0; for (const ch of s) b += ch === '\n' ? 2 : (ch.codePointAt(0) > 127 ? 3 : 1); return b; };
+const charCount = s => [...s.replace(/\n/g,'')].length;
+const store = {
+  get(k){ try { return JSON.parse(sessionStorage.getItem(k)); } catch(e){ return null; } },
+  set(k,v){ try { sessionStorage.setItem(k, JSON.stringify(v)); } catch(e){} },
+  del(k){ try { sessionStorage.removeItem(k); } catch(e){} }
+};
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 1600);
+}
+async function copyText(text){
+  try { await navigator.clipboard.writeText(text); }
+  catch(e){
+    const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta);
+    ta.select(); document.execCommand('copy'); ta.remove();
+  }
+  toast('복사했어요');
+}
+function nowStr(){
+  const d = new Date(), p = n => String(n).padStart(2,'0');
+  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+const catColor = name => CAT_COLORS[Math.max(0, S.cats.findIndex(c => c.name === name)) % CAT_COLORS.length];
+
+/* ---------- 서버와 통신 ---------- */
+async function api(action, extra = {}){
+  const body = { action, id:S.id, pw:S.pw, ...extra };
+  if (DEMO) { await new Promise(r => setTimeout(r, 250)); return demoApi(body); }
+  let res;
+  try {
+    res = await fetch(API_URL, { method:'POST', body: JSON.stringify(body) });
+  } catch(e) { throw new Error('인터넷 연결을 확인해 주세요.'); }
+  const data = await res.json().catch(() => ({ ok:false, error:'서버 응답을 읽지 못했어요.' }));
+  if (!data.ok) throw new Error(data.error || '알 수 없는 오류가 났어요.');
+  return data;
+}
+
+/* ---------- 체험 모드 (API_URL이 비어 있을 때만) ---------- */
+const DEMO_SEED = {
+  categories: [
+    { name:'자율활동', questions: [
+      { q:'참여한 자율활동과 내가 맡은 역할', hint:'학급·학교 행사, 캠페인, 자치활동 등 활동 이름과 기간을 함께 적어 주세요.' },
+      { q:'활동을 통해 배우거나 성장한 점', hint:'처음과 비교해서 달라진 점을 구체적으로 써 보세요.' } ] },
+    { name:'진로활동', questions: [
+      { q:'관심 있는 진로 분야와 그 계기', hint:'' },
+      { q:'진로와 관련해 스스로 탐구하거나 참여한 활동', hint:'읽은 책, 찾아본 자료, 체험·강연 등' },
+      { q:'앞으로의 계획', hint:'' } ] }
+  ],
+  students: [
+    { no:'1', name:'김하늘', id:'stu01', pw:'1111' },
+    { no:'2', name:'이도윤', id:'stu02', pw:'2222' },
+    { no:'3', name:'박서연', id:'stu03', pw:'3333' },
+    { no:'4', name:'최지우', id:'stu04', pw:'4444' },
+    { no:'5', name:'정민준', id:'stu05', pw:'5555' }
+  ],
+  answers: { // answers[영역][아이디] = { at, a:[…] }
+    '자율활동': {
+      stu02: { at:'2026-12-03 21:14', a:['학급 환경부장으로 한 학기 동안 분리수거 캠페인을 운영했다. 처음에는 친구들이 잘 참여하지 않아서 포스터를 직접 만들고 주간 순위표를 붙였다.','혼자 다 하려고 하기보다 역할을 나누는 게 중요하다는 걸 배웠다.'] },
+      stu03: { at:'2026-12-04 08:02', a:['학교 축제 준비위원회에서 부스 배치를 맡았다.',''] },
+      stu05: { at:'2026-12-02 17:40', a:['체육대회 반 대표로 계주에 나갔다.','팀워크'] }
+    },
+    '진로활동': {
+      stu02: { at:'2026-12-03 21:30', a:['환경공학','「쓰레기의 세계사」를 읽고 우리 학교 배출량을 조사해 봤다.','관련 학과 탐방'] },
+      stu03: { at:'2026-12-04 08:10', a:['생명과학 연구원','과학 탐구 동아리에서 수질 측정 실험을 주도했다.',''] }
+    }
+  }
+};
+function demoDB(){ try { const s = localStorage.getItem('selfEvalDemo2'); if (s) return JSON.parse(s); } catch(e){} return JSON.parse(JSON.stringify(DEMO_SEED)); }
+function demoSave(db){ try { localStorage.setItem('selfEvalDemo2', JSON.stringify(db)); } catch(e){} }
+function demoApi(b){
+  const db = demoDB(), cats = db.categories;
+  const pad = (a, n) => { const o = (a||[]).slice(0,n); while (o.length < n) o.push(''); return o; };
+  const mine = (sid, c) => { const r = (db.answers[c.name]||{})[sid]; return { answers:pad(r?.a, c.questions.length), savedAt:r?.at || '' }; };
+  const id = String(b.id||'').trim(), pw = String(b.pw||'').trim();
+  const bad = () => { throw new Error('아이디 또는 비밀번호가 맞지 않아요.'); };
+  if (id === 'teacher') {
+    if (pw !== '1234') bad();
+    if (b.action === 'save') throw new Error('학생 계정으로만 저장할 수 있어요.');
+    return { ok:true, role:'teacher', categories:cats,
+      students: db.students.map(s => ({ no:s.no, name:s.name, id:s.id,
+        byCat: Object.fromEntries(cats.map(c => [c.name, mine(s.id, c)])) })) };
+  }
+  const st = db.students.find(s => s.id === id);
+  if (!st || st.pw !== pw) bad();
+  if (b.action === 'login') return { ok:true, role:'student', name:st.name, no:st.no, categories:cats,
+    answers: Object.fromEntries(cats.map(c => [c.name, mine(id, c)])) };
+  if (b.action === 'save') {
+    const c = cats.find(x => x.name === b.cat); if (!c) throw new Error('없는 영역이에요.');
+    const at = nowStr();
+    db.answers[c.name] = db.answers[c.name] || {};
+    db.answers[c.name][id] = { at, a:pad(b.answers, c.questions.length).map(String) };
+    demoSave(db); return { ok:true, savedAt:at };
+  }
+  throw new Error('선생님만 볼 수 있어요.');
+}
+
+/* ---------- 로그인 ---------- */
+function renderLogin(msg = ''){
+  document.title = SITE_TITLE;
+  app.innerHTML = `
+  <div class="login"><form class="login-card" id="loginForm">
+    ${DEMO ? `<div class="demo">체험 모드예요.<br>선생님 <code>teacher</code> / <code>1234</code><br>학생 <code>stu01</code> / <code>1111</code></div>` : ''}
+    <div class="eyebrow">${esc(SITE_TITLE)}</div>
+    <h1>로그인</h1>
+    <p>선생님이 알려 준 아이디와 비밀번호로 들어오세요.</p>
+    <label class="field"><span>아이디</span><input id="lid" autocomplete="username" autocapitalize="off" required></label>
+    <label class="field"><span>비밀번호</span><input id="lpw" type="password" autocomplete="current-password" required></label>
+    <button class="btn primary" id="lbtn">들어가기</button>
+    <div class="err" id="lerr">${esc(msg)}</div>
+  </form></div>`;
+  document.getElementById('loginForm').onsubmit = async e => {
+    e.preventDefault();
+    const btn = document.getElementById('lbtn');
+    btn.disabled = true; btn.textContent = '확인 중…';
+    S.id = document.getElementById('lid').value.trim();
+    S.pw = document.getElementById('lpw').value.trim();
+    try { const d = await api('login'); store.set('cred', { id:S.id, pw:S.pw }); enter(d); }
+    catch(err){ document.getElementById('lerr').textContent = err.message; btn.disabled = false; btn.textContent = '들어가기'; }
+  };
+}
+
+function enter(d){
+  S.role = d.role; S.cats = d.categories || [];
+  if (d.role === 'teacher') {
+    S.students = d.students || [];
+    if (!S.cats.some(c => c.name === S.tcat)) S.tcat = S.cats[0]?.name || null;
+    renderTeacher();
+  } else {
+    S.name = d.name; S.ans = d.answers || {}; S.cat = null;
+    renderHome();
+  }
+}
+
+function logout(){
+  if (S.role === 'student' && editor.dirty && !confirm('저장하지 않은 내용이 있어요. 그래도 나갈까요?')) return;
+  editor.dirty = false; clearTimeout(editor.timer);
+  store.del('cred');
+  Object.assign(S, { id:'', pw:'', role:'', students:[], ans:{}, cats:[], cat:null });
+  renderLogin();
+}
+
+/* ---------- 학생: 영역 고르기 ---------- */
+function renderHome(){
+  document.title = `${S.name} · ${SITE_TITLE}`;
+  S.cat = null;
+  app.innerHTML = `
+  <div class="wrap">
+    ${DEMO ? `<div class="demo">체험 모드 — 이 기기에만 저장돼요.</div>` : ''}
+    <div class="top">
+      <div><div class="eyebrow">${esc(SITE_TITLE)}</div><h1>${esc(S.name)}의 자기평가</h1></div>
+      <div class="btns"><button class="btn" id="out">로그아웃</button></div>
+    </div>
+    <p class="lead">쓰고 싶은 영역을 골라 주세요. 언제든 다시 들어와서 고칠 수 있어요.</p>
+    ${S.cats.length ? `<div class="cats">${S.cats.map(c => {
+      const mine = S.ans[c.name] || { answers:[], savedAt:'' };
+      const total = c.questions.length, done = mine.answers.filter(a => a.trim()).length;
+      return `<button class="cat-card" data-cat="${esc(c.name)}" style="background:${catColor(c.name)}">
+        <div class="cat-name">${esc(c.name)}</div>
+        <div class="cat-meta">${total}개 문항 중 ${done}개 작성${mine.savedAt ? ' · ' + esc(mine.savedAt) : ''}</div>
+        <div class="bar"><i style="width:${total ? Math.round(done/total*100) : 0}%"></i></div>
+        <div class="cat-go">${done ? '이어서 쓰기 →' : '쓰러 가기 →'}</div>
+      </button>`; }).join('')}</div>`
+    : `<p class="lead">아직 선생님이 문항을 올리지 않았어요.</p>`}
+  </div>`;
+  document.getElementById('out').onclick = logout;
+  app.querySelectorAll('.cat-card').forEach(b => b.onclick = () => renderEditor(b.dataset.cat));
+}
+
+/* ---------- 학생: 영역 안에서 쓰기 ---------- */
+const editor = { dirty:false, saving:false, version:0, timer:null };
+
+function renderEditor(catName){
+  const cat = S.cats.find(c => c.name === catName); if (!cat) return renderHome();
+  S.cat = cat.name;
+  const mine = S.ans[cat.name] || { answers:[], savedAt:'' };
+  document.title = `${cat.name} · ${S.name} · ${SITE_TITLE}`;
+  app.innerHTML = `
+  <div class="wrap">
+    ${DEMO ? `<div class="demo">체험 모드 — 이 기기에만 저장돼요.</div>` : ''}
+    <button class="back" id="back">← 영역 고르기로</button>
+    <div class="top">
+      <div><div class="eyebrow">${esc(S.name)}의 자기평가</div><h1>${esc(cat.name)}</h1></div>
+      <div class="btns"><button class="btn" id="out">로그아웃</button></div>
+    </div>
+    <p class="lead">한 활동들을 적어 주세요. 내 글은 나와 선생님만 볼 수 있어요.</p>
+    ${cat.questions.map((q,i) => `
+      <section class="qcard">
+        <label for="a${i}"><span class="qnum">${i+1}</span><span>${esc(q.q)}</span></label>
+        ${q.hint ? `<p class="hint">${esc(q.hint)}</p>` : ''}
+        <textarea id="a${i}" data-i="${i}" placeholder="여기에 적어 주세요">${esc(mine.answers[i] || '')}</textarea>
+        <div class="count" id="c${i}"></div>
+      </section>`).join('')}
+  </div>
+  <div class="savebar"><div class="inner">
+    <span class="status" id="status"></span>
+    <button class="btn primary" id="saveBtn">저장하기</button>
+  </div></div>`;
+
+  document.getElementById('out').onclick = logout;
+  document.getElementById('back').onclick = goHome;
+  document.getElementById('saveBtn').onclick = () => save();
+  setStatus();
+  app.querySelectorAll('textarea').forEach(ta => {
+    autosize(ta); countFor(ta);
+    ta.addEventListener('input', () => {
+      autosize(ta); countFor(ta);
+      editor.dirty = true; editor.version++;
+      setStatus();
+      clearTimeout(editor.timer);
+      editor.timer = setTimeout(save, 4000); // 4초 동안 안 쓰면 자동 저장
+    });
+  });
+  window.scrollTo(0, 0);
+}
+async function goHome(){
+  if (editor.dirty) {
+    await save();
+    if (editor.dirty && !confirm('저장이 안 됐어요. 그래도 나갈까요?')) return;
+    editor.dirty = false;
+  }
+  renderHome(); window.scrollTo(0, 0);
+}
+function autosize(ta){ ta.style.height = 'auto'; ta.style.height = Math.max(120, ta.scrollHeight + 2) + 'px'; }
+function countFor(ta){
+  const v = ta.value;
+  document.getElementById('c' + ta.dataset.i).textContent = `${charCount(v).toLocaleString()}자 · ${neisBytes(v).toLocaleString()}바이트`;
+}
+function setStatus(err){
+  const el = document.getElementById('status'); if (!el) return;
+  const savedAt = (S.ans[S.cat] || {}).savedAt;
+  el.className = 'status';
+  if (err) { el.textContent = '⚠ ' + err; el.classList.add('dirty'); }
+  else if (editor.saving) el.textContent = '저장 중…';
+  else if (editor.dirty) { el.textContent = '저장 안 된 내용이 있어요'; el.classList.add('dirty'); }
+  else if (savedAt) { el.textContent = '✓ 저장됨 · ' + savedAt; el.classList.add('ok'); }
+  else el.textContent = '아직 저장한 적 없어요';
+}
+async function save(){
+  clearTimeout(editor.timer);
+  if (S.role !== 'student' || !S.cat) return;
+  if (editor.saving) { await new Promise(r => setTimeout(r, 400)); return save(); }
+  if (!editor.dirty && (S.ans[S.cat] || {}).savedAt) { setStatus(); return; }
+  const v = editor.version, cat = S.cat;
+  const answers = [...app.querySelectorAll('textarea')].map(t => t.value);
+  editor.saving = true; setStatus();
+  const btn = document.getElementById('saveBtn'); if (btn) btn.disabled = true;
+  try {
+    const d = await api('save', { cat, answers });
+    S.ans[cat] = { answers, savedAt: d.savedAt };
+    if (editor.version === v) editor.dirty = false;
+    editor.saving = false; setStatus();
+    if (editor.dirty) editor.timer = setTimeout(save, 2000);
+  } catch(err){
+    editor.saving = false; setStatus(err.message + ' (다시 저장해 주세요)');
+  } finally { if (btn) btn.disabled = false; }
+}
+window.addEventListener('beforeunload', e => { if (S.role === 'student' && editor.dirty) { e.preventDefault(); e.returnValue = ''; } });
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's' && S.role === 'student') { e.preventDefault(); save(); }
+  if (e.key === 'Escape') closeModal();
+});
+
+/* ---------- 선생님 화면 ---------- */
+const curCat = () => S.cats.find(c => c.name === S.tcat) || { name:'', questions:[] };
+const rec = (s, cat = S.tcat) => (s.byCat && s.byCat[cat]) || { answers:[], savedAt:'' };
+const hasAny = (s, cat) => rec(s, cat).answers.some(a => a.trim());
+
+function renderTeacher(){
+  document.title = `선생님 보드 · ${SITE_TITLE}`;
+  app.innerHTML = `
+  <div class="wrap wide">
+    ${DEMO ? `<div class="demo">체험 모드 — 다른 창에서 학생으로 로그인해 글을 써 보고 '새로고침'을 눌러 보세요.</div>` : ''}
+    <div class="top">
+      <div><div class="eyebrow">${esc(SITE_TITLE)}</div><h1>선생님 보드</h1></div>
+      <div class="btns">
+        <button class="btn" id="refresh">새로고침</button>
+        <button class="btn" id="csv">엑셀로 받기</button>
+        <button class="btn" id="out">로그아웃</button>
+      </div>
+    </div>
+    <div class="cattabs" id="cattabs"></div>
+    <div class="stats" id="stats"></div>
+    <div class="toolbar">
+      <div class="seg">
+        <button data-v="student">학생별 보기</button>
+        <button data-v="question">문항별 보기</button>
+      </div>
+      <input class="search" id="search" placeholder="이름으로 찾기" value="${esc(S.search)}">
+    </div>
+    <div id="missing"></div>
+    <div id="area"></div>
+  </div>`;
+  document.getElementById('out').onclick = logout;
+  document.getElementById('csv').onclick = downloadCSV;
+  document.getElementById('refresh').onclick = refresh;
+  document.getElementById('search').oninput = e => { S.search = e.target.value.trim(); renderArea(); };
+  app.querySelectorAll('.seg button').forEach(b => b.onclick = () => { S.view = b.dataset.v; renderArea(); });
+  renderArea();
+}
+
+async function refresh(){
+  const b = document.getElementById('refresh'); b.textContent = '불러오는 중…'; b.disabled = true;
+  try {
+    const d = await api('all'); S.cats = d.categories; S.students = d.students;
+    if (!S.cats.some(c => c.name === S.tcat)) S.tcat = S.cats[0]?.name || null;
+    renderArea(); toast('최신 내용으로 바꿨어요');
+  }
+  catch(err){ toast(err.message); }
+  finally { b.textContent = '새로고침'; b.disabled = false; }
+}
+
+function renderArea(){
+  // 영역 탭 (자율활동 / 진로활동 …)
+  document.getElementById('cattabs').innerHTML = S.cats.map(c => {
+    const n = S.students.filter(s => hasAny(s, c.name)).length;
+    return `<button class="cattab ${c.name === S.tcat ? 'on' : ''}" data-cat="${esc(c.name)}">${esc(c.name)} <span style="opacity:.7;font-weight:500">${n}/${S.students.length}</span></button>`;
+  }).join('');
+  document.querySelectorAll('.cattab').forEach(b => b.onclick = () => { S.tcat = b.dataset.cat; S.q = 0; renderArea(); });
+
+  const cat = curCat(), qs = cat.questions;
+  const all = S.students, done = all.filter(s => hasAny(s, cat.name));
+  document.getElementById('stats').innerHTML = `
+    <div class="stat"><b>${done.length}</b>/ ${all.length}명 작성</div>
+    <div class="stat"><b>${qs.length}</b>개 문항</div>`;
+  const missing = all.filter(s => !hasAny(s, cat.name));
+  document.getElementById('missing').innerHTML = missing.length
+    ? `<div class="missing">${esc(cat.name)} 아직 안 쓴 학생 (${missing.length}명): ${missing.map(s => esc(s.name)).join(', ')}</div>` : '';
+  app.querySelectorAll('.seg button').forEach(b => b.classList.toggle('on', b.dataset.v === S.view));
+
+  const list = all.filter(s => !S.search || s.name.includes(S.search) || String(s.no) === S.search);
+  const area = document.getElementById('area');
+  const color = s => COLORS[all.indexOf(s) % COLORS.length];
+
+  if (!qs.length) { area.innerHTML = `<p class="lead">이 영역에는 아직 문항이 없어요.</p>`; return; }
+
+  if (S.view === 'student') {
+    area.innerHTML = `<div class="board">${list.map(s => { const r = rec(s); return hasAny(s, cat.name) ? `
+      <div class="note" data-id="${esc(s.id)}" style="background:${color(s)}">
+        <div class="note-head"><span class="note-name">${esc(s.no)}. ${esc(s.name)}</span><span class="note-time">${esc(r.savedAt)}</span></div>
+        ${qs.map((q,i) => `<div class="note-q">Q${i+1}</div><div class="note-a">${(r.answers[i]||'').trim() ? esc(r.answers[i]) : '<span style="opacity:.45">—</span>'}</div>`).join('')}
+      </div>` : `
+      <div class="note empty"><div class="note-head"><span class="note-name">${esc(s.no)}. ${esc(s.name)}</span><span class="note-time">아직 안 씀</span></div></div>`;
+    }).join('')}</div>`;
+    area.querySelectorAll('.note[data-id]').forEach(n => n.onclick = () => openStudent(n.dataset.id));
+  } else {
+    if (S.q >= qs.length) S.q = 0;
+    const qi = S.q;
+    area.innerHTML = `
+      <div class="chips">${qs.map((q,i) => `<button class="chip ${i===qi?'on':''}" data-q="${i}" title="${esc(q.q)}">Q${i+1}. ${esc(q.q)}</button>`).join('')}</div>
+      <div class="qtitle">Q${qi+1}. ${esc(qs[qi].q)}</div>
+      <div class="board">${list.map(s => {
+        const r = rec(s), a = (r.answers[qi] || '').trim();
+        return a ? `
+        <div class="note full" style="background:${color(s)}">
+          <div class="note-head"><span class="note-name">${esc(s.no)}. ${esc(s.name)}</span><span class="note-time">${esc(r.savedAt)}</span></div>
+          <div class="note-a">${esc(a)}</div>
+          <div class="note-foot"><span>${charCount(a)}자 · ${neisBytes(a)}바이트</span><button class="copy" data-copy="${esc(s.id)}">복사</button></div>
+        </div>` : `
+        <div class="note empty"><div class="note-head"><span class="note-name">${esc(s.no)}. ${esc(s.name)}</span><span class="note-time">답 없음</span></div></div>`;
+      }).join('')}</div>`;
+    area.querySelectorAll('.chip').forEach(c => c.onclick = () => { S.q = +c.dataset.q; renderArea(); });
+    area.querySelectorAll('[data-copy]').forEach(b => b.onclick = () => {
+      const s = S.students.find(x => x.id === b.dataset.copy); copyText(rec(s).answers[qi]);
+    });
+  }
+}
+
+// 학생 카드를 누르면: 지금 영역을 먼저, 다른 영역도 아래에 함께 보여 줘요
+function openStudent(id){
+  const s = S.students.find(x => x.id === id); if (!s) return;
+  const order = [curCat(), ...S.cats.filter(c => c.name !== S.tcat)];
+  const m = document.createElement('div');
+  m.className = 'modal'; m.id = 'modal';
+  m.innerHTML = `<div class="sheet">
+    <div class="top" style="align-items:flex-start">
+      <div><h2>${esc(s.no)}. ${esc(s.name)}</h2></div>
+      <div class="btns"><button class="btn" id="copyAll">전체 복사</button><button class="btn" id="close">닫기</button></div>
+    </div>
+    ${order.map(c => { const r = rec(s, c.name); return `
+      <div class="ans-cat">${esc(c.name)} <span style="color:var(--sub);font-weight:500">· 마지막 수정 ${esc(r.savedAt || '-')}</span></div>
+      ${c.questions.map((q,i) => { const a = (r.answers[i] || '').trim(); return `<div class="ans">
+        <div class="ans-q"><span>Q${i+1}. ${esc(q.q)}</span>${a ? `<button class="copy" data-c="${esc(c.name)}" data-i="${i}">복사</button>` : ''}</div>
+        <div class="ans-a ${a ? '' : 'none'}">${a ? esc(a) : '(답 없음)'}</div>
+      </div>`; }).join('')}`; }).join('')}
+  </div>`;
+  document.body.appendChild(m);
+  m.onclick = e => { if (e.target === m) closeModal(); };
+  m.querySelector('#close').onclick = closeModal;
+  m.querySelector('#copyAll').onclick = () => copyText(order.map(c =>
+    `■ ${c.name}\n` + c.questions.map((q,i) => `[${q.q}]\n${rec(s, c.name).answers[i] || ''}`).join('\n\n')).join('\n\n'));
+  m.querySelectorAll('[data-i]').forEach(b => b.onclick = () => copyText(rec(s, b.dataset.c).answers[+b.dataset.i]));
+}
+function closeModal(){ document.getElementById('modal')?.remove(); }
+
+// 엑셀(CSV): 모든 영역을 한 파일에 — 칸 제목 앞에 [자율활동] / [진로활동] 표시
+function downloadCSV(){
+  const cell = v => `"${String(v ?? '').replace(/"/g,'""')}"`;
+  const head = ['번호','이름','아이디'];
+  S.cats.forEach(c => { head.push(`[${c.name}] 마지막 수정`, ...c.questions.map(q => `[${c.name}] ${q.q}`)); });
+  const rows = [head].concat(S.students.map(s => {
+    const r = [s.no, s.name, s.id];
+    S.cats.forEach(c => { const x = rec(s, c.name); r.push(x.savedAt, ...c.questions.map((q,i) => x.answers[i] || '')); });
+    return r;
+  }));
+  const csv = '﻿' + rows.map(r => r.map(cell).join(',')).join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type:'text/csv;charset=utf-8' }));
+  a.download = `자기평가_${nowStr().slice(0,10)}.csv`;
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+/* ---------- 시작 ---------- */
+(async function start(){
+  const c = store.get('cred');
+  if (!c) return renderLogin();
+  S.id = c.id; S.pw = c.pw;
+  try { enter(await api('login')); }
+  catch(err){ store.del('cred'); renderLogin(); }
+})();
+</script>
+</body>
+</html>
